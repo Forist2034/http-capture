@@ -1,0 +1,15 @@
+[package]
+name = "hc-capture"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+chrono = { version = "0.4.41", default-features = false, features = ["std"] }
+anyhow.workspace = true
+clap = { version = "4.5.41", features = ["derive"] }
+rustix = { workspace = true, features = ["fs", "process"] }
+ctrlc = "3.4.7"
+uuid = { workspace = true, features = ["v7"] }
+hc-core = { path = "../hc-core" }
