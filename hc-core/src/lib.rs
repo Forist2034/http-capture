@@ -16,6 +16,7 @@ impl FilePath {
     }
 }
 pub const INFO_FILE: FilePath = FilePath::new_throw(c"info.json");
+pub const MITMDUMP_VERSION_FILE: FilePath = FilePath::new_throw(c"mitmdump_version");
 pub const MITMDUMP_DATA_FILE: FilePath = FilePath::new_throw(c"mitmdump");
 pub const MITMDUMP_LOG_FILE: FilePath = FilePath::new_throw(c"mitmdump.txt.log");
 pub const SSL_KEY_FILE: FilePath = FilePath::new_throw(c"sslkeylog.txt");

@@ -8,7 +8,9 @@ use std::{
 use anyhow::{Context, Result};
 use chrono::Datelike;
 use clap::Parser;
-use hc_core::{INFO_FILE, MITMDUMP_DATA_FILE, MITMDUMP_LOG_FILE, SSL_KEY_FILE};
+use hc_core::{
+    INFO_FILE, MITMDUMP_DATA_FILE, MITMDUMP_LOG_FILE, MITMDUMP_VERSION_FILE, SSL_KEY_FILE,
+};
 use rustix::fs::{AtFlags, Mode, OFlags};
 
 #[derive(Debug, clap::Subcommand)]
@@ -56,6 +58,26 @@ fn main() -> Result<()> {
     .context("failed to open directory")?;
 
     ctrlc::set_handler(|| {}).context("failed to set ctrlc handler")?;
+
+    {
+        let ret = std::process::Command::new("mitmdump")
+            .arg("--version")
+            .stdin(Stdio::null())
+            .stdout(Stdio::from(
+                rustix::fs::openat(
+                    dir_fd.as_fd(),
+                    MITMDUMP_VERSION_FILE.c_path,
+                    OFlags::CREATE | OFlags::EXCL | OFlags::WRONLY,
+                    Mode::RUSR,
+                )
+                .context("failed to create mitmdump version file")?,
+            ))
+            .status()
+            .context("failed to get mitmdump version")?;
+        if !ret.success() {
+            anyhow::bail!("mitmdump --version returned: {:?}", ret.code());
+        }
+    }
 
     let mut cmd = std::process::Command::new("mitmdump");
     if let Some(d) = &cli.mitm_config_dir {
