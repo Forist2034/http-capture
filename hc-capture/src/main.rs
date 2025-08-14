@@ -118,10 +118,21 @@ fn main() -> Result<()> {
         }
         Command::Run { program, args } => {
             let mut mitm = cmd.spawn().context("failed to start mitmproxy")?;
-            let proc = std::process::Command::new(&program)
-                .args(args)
-                .status()
-                .context("failed to run program")?;
+            let mut proc = std::process::Command::new(&program);
+
+            if let Some(d) = &cli.mitm_config_dir {
+                let p = std::path::Path::new(d.as_str()).join("mitmproxy-ca.pem");
+                while !p.exists() {
+                    std::thread::sleep(std::time::Duration::from_millis(500));
+                    if let Some(s) = mitm.try_wait().context("failed to wait for mitmproxy")? {
+                        anyhow::bail!("mitmdump exited with: {s:?}");
+                    }
+                }
+
+                proc.env("HC_MITMPROXY_CONFDIR", d.as_str());
+            }
+
+            let proc = proc.args(args).status().context("failed to run program")?;
             if !proc.success() {
                 eprintln!("{program:?} returned: {:?}", proc.code());
             }
